@@ -37,6 +37,19 @@
     },
     "header": {
       "type": "header",
+      "blocks": {
+        "image_block_NHPdjR": {
+          "type": "image_block",
+          "settings": {
+            "image_1": "shopify://shop_images/an-deodorent-body-spray-webp-image.png",
+            "image_2": "shopify://shop_images/make-a-webp-image-subject-branded-perfume-bottol.png",
+            "image_3": "shopify://shop_images/an-deodorent-body-spray-webp-image.png"
+          }
+        }
+      },
+      "block_order": [
+        "image_block_NHPdjR"
+      ],
       "settings": {
         "logo_position": "middle-left",
         "mobile_logo_position": "center",

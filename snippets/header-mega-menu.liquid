@@ -1,72 +1,156 @@
 <link rel="stylesheet" href="{{ 'component-mega-menu.css' | asset_url }}">
+
 <nav>
   <ul>
-    {% for link in section.settings.menu.links -%}
+    {% for link in section.settings.menu.links %}
       {% if link.links == blank %}
         <p>Menu is not set.</p>
       {% else %}
         <li id="item-{{ forloop.index }}">
-          {{- link.title | escape -}}
+          {{ link.title | escape }}
         </li>
 
         <div class="child-menu">
-          <ul>
-            {%- for childlink in link.links -%}
-              <li>
-                <a
-                  id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
-                  href="{{ childlink.url }}"
-                  class="mega-menu__link mega-menu__link--level-2 link{% if childlink.current %} mega-menu__link--active{% endif %}"
-                  {% if childlink.current %}
-                    aria-current="page"
-                  {% endif %}
-                >
-                  {{ childlink.title | escape }}
-                </a>
-                {%- if childlink.links != blank -%}
-                  <ul class="list-unstyled" role="list">
-                    {%- for grandchildlink in childlink.links -%}
-                      <li>
-                        <a
-                          id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
-                          href="{{ grandchildlink.url }}"
-                          class="mega-menu__link link{% if grandchildlink.current %} mega-menu__link--active{% endif %}"
-                          {% if grandchildlink.current %}
-                            aria-current="page"
-                          {% endif %}
-                        >
-                          {{ grandchildlink.title | escape }}
-                        </a>
-                      </li>
-                    {%- endfor -%}
-                  </ul>
-                {%- endif -%}
-              </li>
-            {%- endfor -%}
-          </ul>
+          <div class="child-menu__content">
+            <div class="child-menu__links">
+              <div class="child-menu__grid">
+                {% for childlink in link.links %}
+                  <div class="child-menu__column">
+                    <a
+                      id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
+                      href="{{ childlink.url }}"
+                      class="mega-menu__link mega-menu__link--level-2 link{% if childlink.current %} mega-menu__link--active{% endif %}"
+                      {% if childlink.current %} aria-current="page"{% endif %}
+                    >
+                      {{ childlink.title | escape }}
+                    </a>
+                    {% if childlink.links != blank %}
+                      <ul class="child-menu__submenu" role="list">
+                        {% for grandchildlink in childlink.links %}
+                          <li>
+                            <a
+                              id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                              href="{{ grandchildlink.url }}"
+                              class="mega-menu__link link{% if grandchildlink.current %} mega-menu__link--active{% endif %}"
+                              {% if grandchildlink.current %} aria-current="page"{% endif %}
+                            >
+                              {{ grandchildlink.title | escape }}
+                            </a>
+                          </li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Flicker Image Section -->
+            <div class="child-menu__image">
+              {% for block in section.blocks %}
+                {% if block.type == 'image_block' %}
+                  <div
+                    class="image-flicker"
+                    data-images='[
+                      "{{ block.settings.image_1 | image_url: width: 800 }}",
+                      "{{ block.settings.image_2 | image_url: width: 800 }}",
+                      "{{ block.settings.image_3 | image_url: width: 800 }}"
+                    ]'
+                  >
+                    <img
+                      src="{{ block.settings.image_1 | image_url: width: 800 }}"
+                      class="flicker-img active"
+                      alt=""
+                      height="300"
+                      width="300"
+                    >
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+          </div>
         </div>
       {% endif %}
     {% endfor %}
   </ul>
 </nav>
 
+{% style %}
+.child-menu__image {
+  margin-top: 1rem;
+}
+
+.image-flicker {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 5 / 5;   
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.flicker-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.5s ease-in-out;
+  opacity: 0;
+}
+
+.flicker-img.active {
+  opacity: 1;
+}
+{% endstyle %}
+
 <script>
-  // Select all menu items
+  // Mega menu hover logic
   const menuItems = document.querySelectorAll('nav ul li');
 
-  menuItems.forEach((item) => {
-    // Get the next sibling div (child-menu)
+  menuItems.forEach(item => {
     const childMenu = item.nextElementSibling;
-
-    // Make sure it exists
     if (childMenu && childMenu.classList.contains('child-menu')) {
+      let timeoutId;
+
       item.addEventListener('mouseenter', () => {
-        childMenu.style.display = 'block'; // show
+        clearTimeout(timeoutId);
+        childMenu.style.display = 'block';
       });
 
-      item.addEventListener('mouseleave', () => {
-        childMenu.style.display = 'none'; // hide
+      item.addEventListener('mouseleave', e => {
+        if (!e.relatedTarget || !childMenu.contains(e.relatedTarget)) {
+          timeoutId = setTimeout(() => {
+            if (!childMenu.matches(':hover')) childMenu.style.display = 'none';
+          }, 100);
+        }
+      });
+
+      childMenu.addEventListener('mouseenter', () => clearTimeout(timeoutId));
+      childMenu.addEventListener('mouseleave', e => {
+        if (!e.relatedTarget || !item.contains(e.relatedTarget)) {
+          timeoutId = setTimeout(() => {
+            if (!item.matches(':hover')) childMenu.style.display = 'none';
+          }, 100);
+        }
       });
     }
+  });
+
+  // Image flicker logic
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.image-flicker').forEach(container => {
+      const img = container.querySelector('img');
+      const images = JSON.parse(container.dataset.images).filter(Boolean);
+      if (images.length <= 1) return;
+
+      let index = 0;
+      setInterval(() => {
+        index = (index + 1) % images.length;
+        img.src = images[index];
+      }, 1000); // 1 second interval
+    });
   });
 </script>
