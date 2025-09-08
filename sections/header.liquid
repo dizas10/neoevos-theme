@@ -185,7 +185,11 @@
         if section.settings.menu_type_desktop == 'dropdown'
           render 'header-dropdown-menu'
         elsif section.settings.menu_type_desktop != 'drawer'
-          render 'header-mega-menu'
+          if section.settings.mega_menu_varient != 'standard'
+            render 'header-mega-menu'
+          else
+            render 'header-mega-menu2'
+            endif
         endif
       endif
     %}
@@ -538,6 +542,24 @@
       ],
       "default": "dropdown",
       "label": "t:sections.header.settings.menu_type_desktop.label"
+      
+    },
+    {
+      "type": "select",
+      "id": "mega_menu_varient",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "slider-image",
+          "label": "Slider Image"
+        }
+      ],
+      "default": "standard",
+      "label": "Mega Menu Varient",
+      "info": "Applies only when Desktop Menu Type is set to Mega Menu",
     },
     {
       "type": "select",
@@ -650,28 +672,27 @@
     }
   ],
   "blocks": [
-  {
-    "type": "image_block",
-    "name": "Select Images for Submenu",
-    "settings": [
-      {
-        "type": "image_picker",
-        "id": "image_1",
-        "label": "Upload Image 1"
-      },
-      {
-        "type": "image_picker",
-        "id": "image_2",
-        "label": "Upload Image 2"
-      },
-      {
-        "type": "image_picker",
-        "id": "image_3",
-        "label": "Upload Image 3"
-      }
-    ]
-  }
-]
-
+    {
+      "type": "image_block",
+      "name": "Select Images for Submenu",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "Upload Image 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "Upload Image 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "Upload Image 3"
+        }
+      ]
+    }
+  ]
 }
 {% endschema %}
